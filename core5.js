@@ -44,16 +44,28 @@
   /* R5.1: 화면 테마 = 낮/밤. 배경 사진뿐 아니라 앱 전체 색을 바꾼다. 계절과는 따로 저장(prefs.season / prefs.bg).
      비교 화면용: 주소에 ?theme=day|night 이 있으면 저장하지 않고 그 테마로만 보여 준다. */
   const QS = new URLSearchParams(location.search);
+  /* 휴대폰 맨 위 줄(시계·배터리): 브라우저는 theme-color, 안드로이드 앱은 Capacitor SystemBars 글자색. 홈 맨 위는 어두운 사진이라 밝은 글자 */
+  let barNow = '';
+  function paintBars(t = isNight() ? 'night' : 'day') {
+    const m = document.querySelector('meta[name=theme-color]'); m && m.setAttribute('content', t === 'night' ? '#081426' : '#ffffff');
+    if (!APP) return;
+    const hd = document.getElementById('hdr'), overPhoto = document.body && document.body.dataset.route === 'home' && hd && !hd.classList.contains('solid');
+    const style = t === 'night' || overPhoto ? 'DARK' : 'LIGHT'; if (style === barNow) return; barNow = style;
+    try { const p = window.Capacitor.nativePromise && window.Capacitor.nativePromise('SystemBars', 'setStyle', { style }); p && p.catch && p.catch(() => {}); } catch (e) {}
+  }
   function applyTheme(anim = true) {
-    const t = isNight() ? 'night' : 'day', h = document.documentElement; if (h.dataset.theme === t) return;
+    const t = isNight() ? 'night' : 'day', h = document.documentElement; paintBars(t); if (h.dataset.theme === t) return;
     if (anim && h.dataset.theme && !reduce.matches) { h.classList.add('theming'); clearTimeout(applyTheme.t); applyTheme.t = setTimeout(() => h.classList.remove('theming'), 650); }
-    h.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); m && m.setAttribute('content', t === 'night' ? '#081426' : '#ffffff');
+    h.dataset.theme = t;
     emit('theme', t);
   }
   /* 낮·밤: 오늘 해 뜨고 지는 시각(날씨 예보) 기준, 없으면 계절별 대략 시각 */
   function isNight() {
     const q = QS.get('theme'); if (q === 'day') return false; if (q === 'night') return true;
     if (prefs.bg === 'day') return false; if (prefs.bg === 'night') return true;
+    return autoNight();
+  }
+  function autoNight() {
     const k = kst(), w = WX.base, toMin = t => { const [h, m] = t.slice(11, 16).split(':').map(Number); return h * 60 + m; };
     let rise = 6 * 60 + 40, set = { 겨울: 17 * 60 + 40, 봄: 19 * 60, 여름: 19 * 60 + 40, 가을: 18 * 60 + 10 }[autoSeason()];
     if (w && w.sunrise && w.sunset) { rise = toMin(w.sunrise); set = toMin(w.sunset); }
@@ -426,7 +438,7 @@
   const today = () => { const k = kst(); return `${k.mo + 1}월 ${k.d}일 (${'일월화수목금토'[k.wd]})`; };
 
   applyTheme(false); on('wx', () => applyTheme()); setInterval(() => applyTheme(), 60e3); document.addEventListener('visibilitychange', () => document.hidden || applyTheme());
-  window.MG = { $, $$, esc, LS, tel, haptic, reduce, ready, get P() { return P; }, byId, byName, CATS, CAT_EN, CAT_ICON, get SEASON() { return season(); }, season, autoSeason, setSeason, setBg, isNight, applyTheme, QS, prefs, LANG, setLang, kst, DATA, refreshFromSheet, telOf, nearestParking, ORDER, TIP, ZORDER, BASES,
+  window.MG = { $, $$, esc, LS, tel, haptic, reduce, ready, get P() { return P; }, byId, byName, CATS, CAT_EN, CAT_ICON, get SEASON() { return season(); }, season, autoSeason, setSeason, setBg, isNight, autoNight, applyTheme, paintBars, QS, prefs, LANG, setLang, kst, DATA, refreshFromSheet, telOf, nearestParking, ORDER, TIP, ZORDER, BASES,
     st, save, origin, km, kmTo, fmtKm, walk, locate, setBase, get me() { return me; }, list, count, zones, navUrl, mapUrl,
     isFav, toggleFav, seen, favs, recents, car, saveCar, delCar, carNav, WMO, weather, get WX() { return WX; }, windNote, lite, get LITE() { return LITE; },
     GON, SKI, won, CAMS, SLOPE, shuttle, SOS, medNear, transport, kids, TOPICS, REASONS, chatUnread, chatSeen, chatList, chatMsgs, chatPost, chatHide, chatBlock, chatSend, chatReport, chatDel, chatMe: CME, saveChatMe: saveMe, PROD, APP, KP, get CHAT() { return CHAT; }, ago, hm,

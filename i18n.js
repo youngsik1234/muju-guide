@@ -3,7 +3,7 @@
   const LANG = MG.LANG; document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : LANG;
   if (LANG === 'ko') return;
   const EXTRA = [
-    ['무주 현장가이드', 'Muju On-site Guide', '无主现场指南'], ['비공식', 'Unofficial', '非官方'], ['본문으로 건너뛰기', 'Skip to content', '跳到正文'],
+    ['무주 현장가이드', 'Muju On-site Guide', '无主现场指南'], ['비공식', 'Unofficial', '非官方'], ['본문으로 건너뛰기', 'Skip to content', '跳到正文'], ['홈 화면에 추가하면 앱처럼 쓸 수 있어요', 'Add to your home screen to use it like an app', '添加到主屏幕，像应用一样使用'], ['추가', 'Add', '添加'], ['홈 화면에 추가', 'Add to home screen', '添加到主屏幕'], ['밤 화면', 'Night theme', '夜间界面'], ['낮 화면', 'Day theme', '白天界面'], ['시간에 맞춰 자동으로 바뀌어요', 'switches with the time', '按时间自动切换'], ['밤 화면으로 고정했어요', 'Night theme fixed', '已固定夜间界面'], ['낮 화면으로 고정했어요', 'Day theme fixed', '已固定白天界面'], ['한 번 더 누르면 자동', 'tap again for auto', '再按一次恢复自动'],
     ['홈', 'Home', '首页'], ['주변', 'Nearby', '周边'], ['지도', 'Map', '地图'], ['채팅', 'Chat', '聊天'], ['전체', 'All', '全部'],
     ['곤도라', 'Gondola', '缆车'], ['셔틀', 'Shuttle', '班车'], ['내 차', 'My car', '我的车'], ['주차장', 'Parking', '停车场'], ['웹캠', 'Webcam', '摄像头'], ['먹거리', 'Food', '美食'], ['렌탈', 'Rental', '租赁'], ['현장 채팅', 'Live chat', '现场聊天'],
     ['지금 무주', 'Muju now', '无主现在'], ['현장 상황', 'On-site status', '现场情况'], ['베이스 780m', 'Base 780m', '山下 780m'], ['설천봉 1,520m', 'Summit 1,520m', '雪川峰 1,520m'], ['설천봉 바람', 'Wind at summit', '雪川峰风速'],

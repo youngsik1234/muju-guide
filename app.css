@@ -57,7 +57,7 @@ body{background:var(--bg);font-family:"Pretendard Variable",Pretendard,-apple-sy
 .app{background:var(--bg);box-shadow:0 0 0 1px var(--edge);padding-bottom:calc(var(--nav) + var(--sab) + 12px)}
 .num{font-variant-numeric:tabular-nums}
 .ic{width:22px;height:22px}
-.skip{position:absolute;left:8px;top:-60px;z-index:200;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px}.skip:focus{top:8px}
+.skip{position:fixed;left:8px;top:calc(8px + var(--sat));transform:translateY(-300px);z-index:200;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px}.skip:focus{transform:none}
 
 /* ---------- 시작 화면 ---------- */
 #splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 30%,#1a3560 0%,#0f2443 55%,#091a33 100%);color:#fff;transition:opacity .45s var(--ease)}
@@ -111,10 +111,10 @@ body[data-route=home] main{padding-top:0}
 .totop.show{opacity:1;pointer-events:auto;transform:none}
 
 /* ---------- 홈: 배경 사진 ---------- */
-.hero{position:relative;height:clamp(300px,39svh,430px);overflow:hidden;color:#fff;background:#24364f}
+.hero{position:relative;height:calc(clamp(300px,39svh,430px) + var(--sat));overflow:hidden;color:#fff;background:#24364f}
 .hero .bg{position:absolute;inset:0;width:100%;height:112%;object-fit:cover;object-position:50% 58%;transition:opacity .6s var(--ease);will-change:transform}
 .hero .bg.next{opacity:0}
-.hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;z-index:1;background:linear-gradient(180deg,rgba(8,18,34,.46),rgba(8,18,34,.12) 65%,rgba(8,18,34,0));pointer-events:none}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:calc(150px + var(--sat));z-index:1;background:linear-gradient(180deg,rgba(8,18,34,.46),rgba(8,18,34,.12) 65%,rgba(8,18,34,0));pointer-events:none}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:58%;z-index:1;background:linear-gradient(180deg,rgba(8,18,34,0),rgba(8,18,34,.22) 40%,rgba(8,18,34,.5) 82%);pointer-events:none}
 .hero-in{position:absolute;left:var(--pad);right:var(--pad);bottom:54px;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.28),0 2px 18px rgba(0,0,0,.28)}
 .hero-chips{position:absolute;z-index:3;left:var(--pad);right:var(--pad);top:calc(var(--hdr) + var(--sat) + 4px);display:flex;gap:8px;align-items:center}
@@ -607,3 +607,12 @@ body[data-route=home] .hdr:not(.solid) .brand .unof{opacity:.85}
 .instbar .btn{min-height:44px;padding:0 16px}
 .instbar .ix{width:44px;height:44px;display:grid;place-items:center;color:var(--sub)}
 .rules .flab:first-child{margin-top:0}
+
+body:not([data-route=home]) .instbar{display:none}
+/* 장소 상세: 지도가 아래 카드(업종 아이콘)를 덮지 않게, 지도 출처 표시는 카드 위로 */
+.pmap{z-index:0;isolation:isolate}
+.pmap .leaflet-bottom{margin-bottom:24px}
+/* 현장 채팅: 글이 적어도 입력창은 늘 화면 아래 */
+.view-chat{display:flex;flex-direction:column;min-height:calc(100dvh - var(--hdr) - var(--sat) - var(--nav) - var(--sab) - 18px)}
+.view-chat>.cmp,.view-chat>.rbar{margin-top:auto}
+.view-chat>.rbar+.cmp{margin-top:8px}

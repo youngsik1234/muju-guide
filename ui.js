@@ -184,15 +184,20 @@
     bindSeason(s.body, () => { $('#spn', s.body).innerHTML = seasonPanel(); });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-themetoggle]'); if (!b) return; e.preventDefault(); MG.haptic();
-    MG.setBg(MG.isNight() ? 'day' : 'night'); MG.toast(MG.isNight() ? '밤 화면으로 바꿨어요 · 자동으로 되돌리기는 계절·배경 설정에서' : '낮 화면으로 바꿨어요 · 자동으로 되돌리기는 계절·배경 설정에서'); });
+    const to = !MG.isNight(), au = to === MG.autoNight(); MG.setBg(au ? 'auto' : to ? 'night' : 'day'); // 지금 시간대와 같은 화면으로 돌아오면 다시 자동
+    MG.toast(au ? (to ? '밤 화면 · 시간에 맞춰 자동으로 바뀌어요' : '낮 화면 · 시간에 맞춰 자동으로 바뀌어요') : (to ? '밤 화면으로 고정했어요 · 한 번 더 누르면 자동' : '낮 화면으로 고정했어요 · 한 번 더 누르면 자동')); });
   MG.on('theme', () => { const r = MG.route; if (!r) return; if (r.name === 'home') swapHero(); else if (r.name === 'settings') MG.rerender(); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (!b) return; e.preventDefault(); ({ lang: sheetLang, season: sheetSeason })[b.dataset.sheet](); });
   MG.on('season', () => { const r = MG.route; if (r && ['home', 'near', 'settings', 'kids'].includes(r.name)) swapHero(); });
+  let swapNo = 0;
   function swapHero() { // 배경 자연스럽게 바꾸기
-    const old = $('#heroBg'); if (!old) return MG.rerender(); if ($('.hero .bg.next')) return; const bg = bgFor();
-    if (old.getAttribute('src') === bg.src) return MG.rerender();
+    const old = $('#heroBg'); if (!old) return MG.rerender(); const bg = bgFor(), my = ++swapNo; // 빠르게 여러 번 눌러도 마지막 것만 적용
+    const redo = () => { if (my !== swapNo) return; const y = scrollY; MG.rerender(); scrollTo(0, y); };
+    if (old.getAttribute('src') === bg.src) return redo();
+    const tb = $('[data-themetoggle]'); if (tb) tb.innerHTML = `${ic(MG.isNight() ? 'moon' : 'sun')}<span>${MG.isNight() ? '밤' : '낮'}</span>`;
     const n = new Image(); n.className = 'bg next'; n.style.objectPosition = bg.pos; n.alt = ''; n.src = bg.src;
-    n.onload = () => { old.after(n); requestAnimationFrame(() => { n.classList.remove('next'); old.style.opacity = 0; }); setTimeout(() => { old.remove(); n.id = 'heroBg'; const y = scrollY; MG.rerender(); scrollTo(0, y); }, MG.reduce.matches ? 0 : 620); };
+    n.onerror = redo; // 사진을 못 받아도 버튼·색은 바뀌게
+    n.onload = () => { if (my !== swapNo || !old.isConnected) return; old.after(n); requestAnimationFrame(() => { n.classList.remove('next'); old.style.opacity = 0; }); setTimeout(redo, MG.reduce.matches ? 0 : 620); };
   }
 
   /* ================= 날씨 ================= */
@@ -627,7 +632,7 @@
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => { ticking = false; const r = MG.route, y = scrollY;
       const heroH = ($('.hero') || {}).offsetHeight || 0;
-      hdr.classList.toggle('solid', !r || r.name !== 'home' || y > heroH - 90);
+      hdr.classList.toggle('solid', !r || r.name !== 'home' || y > heroH - 90); MG.APP && MG.paintBars();
       const big = $('#view .page-h h1');
       $('#htitle').style.opacity = r && r.name === 'place' ? (y > 200 ? 1 : 0) : big ? (y > big.offsetTop + 20 ? 1 : 0) : 1; // 큰 제목이 보이는 동안은 위 제목 숨김
       if (r && r.name === 'place' && y > 200) { const p = MG.byId(r.args[0]); if (p) $('#htitle').textContent = p.n; }
