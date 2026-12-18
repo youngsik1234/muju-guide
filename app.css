@@ -111,7 +111,7 @@ body[data-route=home] main{padding-top:0}
 .totop.show{opacity:1;pointer-events:auto;transform:none}
 
 /* ---------- 홈: 배경 사진 ---------- */
-.hero{position:relative;height:calc(clamp(300px,39svh,430px) + var(--sat));overflow:hidden;color:#fff;background:#24364f}
+.hero{position:relative;height:calc(clamp(276px,32svh,350px) + var(--sat));overflow:hidden;color:#fff;background:#24364f}
 .hero .bg{position:absolute;inset:0;width:100%;height:112%;object-fit:cover;object-position:50% 58%;transition:opacity .6s var(--ease);will-change:transform}
 .hero .bg.next{opacity:0}
 .hero::before{content:"";position:absolute;inset:0 0 auto;height:calc(150px + var(--sat));z-index:1;background:linear-gradient(180deg,rgba(8,18,34,.46),rgba(8,18,34,.12) 65%,rgba(8,18,34,0));pointer-events:none}
@@ -616,3 +616,15 @@ body:not([data-route=home]) .instbar{display:none}
 .view-chat{display:flex;flex-direction:column;min-height:calc(100dvh - var(--hdr) - var(--sat) - var(--nav) - var(--sab) - 18px)}
 .view-chat>.cmp,.view-chat>.rbar{margin-top:auto}
 .view-chat>.rbar+.cmp{margin-top:8px}
+/* 2026-12-19: 셔틀 정류장 시각 · 채팅 예시 질문 · 아이폰 설치 그림 · 사진 출처 */
+.tl li .stp{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:13px;color:var(--sub);font-weight:500}.tl li:has(.stp){flex-wrap:wrap;padding:9px 0;row-gap:0}.tl li:has(.stp)::before{top:17px}
+.stp em{font-style:normal}
+.asks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.ai-note a{display:inline-flex;align-items:center;gap:4px;color:inherit;min-height:32px}
+.crl{display:inline-flex;align-items:center;min-height:32px;min-width:32px;text-decoration:underline}
+.ios{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ios li{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--band)}
+.ios b{display:block;font-size:16px}.ios small{display:block;font-size:13.5px;color:var(--sub);line-height:1.45;margin-top:2px}
+.ios .ia{flex:none;width:104px;height:72px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.ios .ibar{display:flex;align-items:center;gap:12px;color:#0a7aff}.ios .ibar .ic{width:30px;height:30px}.ios .ibar i{width:16px;height:4px;border-radius:2px;background:var(--line)}
+.ios .irow{display:flex;align-items:center;gap:4px;padding:0 8px;font-size:10.5px;font-weight:650;line-height:1.3}.ios .irow .ic{flex:none}.ios .irow .ic{width:16px;height:16px}.ios em{font-style:normal}
+.ios .iapp{display:grid;justify-items:center;gap:3px;font-size:10px;font-weight:600}.ios .iapp img{width:40px;height:40px;border-radius:10px}

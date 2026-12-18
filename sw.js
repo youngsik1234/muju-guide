@@ -1,4 +1,4 @@
-const V='mg-r51-1cc7d927b4';const CORE=["./", "index.html", "base5.css", "app.css", "core5.js", "i18n.js", "ui.js", "icons.svg", "places.json", "manifest.json", "icon-192.png", "img/a-winter.webp", "img/c-winter.webp"];
+const V='mg-r51-01f66377dd';const CORE=["./", "index.html", "base5.css", "app.css", "core5.js", "i18n.js", "ui.js", "icons.svg", "places.json", "manifest.json", "icon-192.png", "img/p-winter.webp", "img/p-night.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

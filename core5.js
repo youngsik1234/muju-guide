@@ -91,7 +91,7 @@
   function fromRow(H, r, i) {
     const o = {}; H.forEach((h, j) => o[h] = r[j]);
     return { i: sid(o), n: String(o['이름'] || '').trim(), b: o['버튼'] || '', k: o['구분'] || '', s: o['세부분류'] || '', a: o['주소'] || '', t: o['전화'] || '', h: o['영업시간'] || '',
-      la: num(o['위도']), lo: num(o['경도']), id: o['카카오장소ID'] || '', q: o['위치정확도'] || '', y: String(o['기본목록'] || '').trim().toUpperCase() === 'Y', z: o['장소묶음'] || '', r: o['위치권역'] || '' };
+      la: o['위치정확도'] === '확인 필요' ? null : num(o['위도']), lo: o['위치정확도'] === '확인 필요' ? null : num(o['경도']), id: o['카카오장소ID'] || '', q: o['위치정확도'] || '', y: String(o['기본목록'] || '').trim().toUpperCase() === 'Y', z: o['장소묶음'] || '', r: o['위치권역'] || '' };
   }
   /* 장소 ID: 이름|구분으로 만든 짧은 해시(데이터 순서가 바뀌어도 주소가 안 바뀜) */
   function sid(o) { const t = String(o['이름'] || '').trim() + '|' + (o['구분'] || ''); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
@@ -103,7 +103,7 @@
     return fetch(SHEET_URL).then(r => r.json()).then(j => {
       const rows = Array.isArray(j.places) ? j.places : [];
       if (rows.length > 10) { const H = Object.keys(rows[0]); const L = dedupe(rows.map((o, i) => fromRow(H, H.map(h => o[h]), i))); if (L.length > 10) { P = L; Object.assign(DATA, { source: 'sheet', at: Date.now(), count: L.length }); emit('data'); } }
-      if (j.settings) { LITE.settings = j.settings; LS.set(KP + 'cfg', j.settings); emit('lite'); }
+      if (j.settings) { LITE.settings = j.settings; LS.set(KP + 'cfg', j.settings); applyCfg(j.settings); emit('lite'); }
     }).catch(() => {});
   }
   const byId = id => P.find(p => p.i === String(id));
@@ -183,22 +183,23 @@
     if (LITE.p && Date.now() - (LITE.at || 0) < 10 * 60000) return LITE.p;
     LITE.p = fetch(SHEET_URL + '?lite=1').then(r => r.json()).then(j => {
       LITE = { ...LITE, state: 'done', at: Date.now(), settings: j.settings || {}, notices: j.officialNotices && j.officialNotices.ok ? j.officialNotices : null };
-      LS.set(KP + 'cfg', LITE.settings); emit('lite'); return LITE;
+      LS.set(KP + 'cfg', LITE.settings); applyCfg(LITE.settings); emit('lite'); return LITE;
     }).catch(() => { LITE = { ...LITE, state: 'fail', at: Date.now() }; emit('lite'); return LITE; });
     return LITE.p;
   }
 
-  /* ---------- 곤도라 (공식 확인 2026-12-07, 코드 안 고정값) ---------- */
+  /* ---------- 곤도라 (공식 확인 2026-12-19 · 기본값. 시트 「설정」 탭에 값이 있으면 applyCfg가 바꾼다) ---------- */
   const GON = {
-    checked: '2026-12-07', src: 'https://www.mdysresort.com/gondora/intro_gon.asp', notices: 'https://www.mdysresort.com/guide/notice_list.asp',
+    checked: '2026-12-19', src: 'https://www.mdysresort.com/gondora/intro_gon.asp', notices: 'https://www.mdysresort.com/guide/notice_list.asp',
     reserve: 'https://www.mdysresort.com/gondora/20011525_reserve_gondora1.asp',
     fares: [['왕복', 27000, 22000], ['편도', 22000, 18000]], season: '동계 시즌 · 11월 27일 ~ 동계 폐장일',
-    hours: '09:00 ~ 16:00 (하행 16:30까지)', note: '스키곤도라는 09:30부터 운행해요. 다른 시기 이용시간은 공식 안내를 확인하세요.',
+    hours: '09:00 ~ 16:00', down: '16:30', note: '스키곤도라는 09:30부터 운행해요. 다른 시기 이용시간은 공식 안내를 확인하세요.',
+    book: '10월~2월 주말·공휴일은 사전 예약제예요. 탑승일 포함 14일 전 17:00부터 예약할 수 있어요. 주중은 현장에서 바로 살 수 있어요.',
   };
-  /* ---------- 스키 리프트권·렌탈 요금 (리조트 공식 요금안내 /ski/charge.asp, 2026-12-17 확인, 26/27 시즌) ----------
+  /* ---------- 스키 리프트권·렌탈 요금 (리조트 공식 요금안내 /ski/charge.asp, 2026-12-19 확인, 26/27 시즌 · 기본값) ----------
      값 순서: [일반 대인, 일반 소인, 정회원 대인, 정회원 소인, 창립회원 대인, 창립회원 소인] */
   const SKI = {
-    checked: '2026-12-17', src: 'https://www.mdysresort.com/ski/charge.asp', season: '26/27 동계 시즌',
+    checked: '2026-12-19', src: 'https://www.mdysresort.com/ski/charge.asp', season: '26/27 동계 시즌',
     lift: {
       wk: [['3시간권', [63000, 50000, 44100, 35000, 31500, 25000], [73000, 58000, 51100, 40600, 36500, 29000]],
            ['4시간권', [73000, 58000, 51100, 40600, 36500, 29000], [85000, 68000, 59500, 47600, 42500, 34000]],
@@ -239,6 +240,44 @@
     { n: '4코스 꽃마을', r: '만선하우스 ↔ 들국화·해바라기·개나리·민들레동', s: '09:00', e: '24:00', jan: 1 },
   ];
   const TOWN = { go: ['05:00', '07:20', '10:30', '16:30'], back: ['09:30', '15:30', '18:30', '21:10'] };
+  /* 정류장별 시각 (공식 /guide/shuttle_bus.asp, 2026-12-19 확인). 출발 시각이 같을 때만 보여 준다 → 시트에서 시각을 바꾸면 자동으로 숨김 */
+  const STOPS = {
+    go: { '05:00': [['산림조합', '05:02'], ['설천면사무소', '05:20'], ['구천동터미널 아래 주차장', '05:40'], ['리조트', '05:55']], '07:20': [['산림조합', '07:22'], ['설천면사무소', '07:45'], ['구천동터미널 아래 주차장', '08:05'], ['리조트', '08:20']],
+      '10:30': [['산림조합', '10:32'], ['설천면사무소', '10:50'], ['구천동터미널 아래 주차장', '11:10'], ['리조트', '11:25']], '16:30': [['리조트', '17:00']] },
+    back: { '09:30': [['구천동터미널 아래 주차장', '09:45'], ['무주읍', '10:15']], '15:30': [['구천동터미널 아래 주차장', '15:45'], ['설천면사무소', '16:05'], ['산림조합', '16:22'], ['무주읍', '16:25']],
+      '18:30': [['구천동터미널 아래 주차장', '18:45'], ['설천면사무소', '19:05'], ['산림조합', '19:22'], ['무주읍', '19:25']], '21:10': [['구천동터미널 아래 주차장', '21:25'], ['설천면사무소', '21:45'], ['산림조합', '22:05'], ['무주읍', '22:07']] },
+  };
+  /* ---------- 시트 「설정」 탭 → 요금·시간표 (2026-12-19) ----------
+     비어 있거나 형식이 틀린 칸은 무시하고 위 기본값을 쓴다(잘못 적어도 화면이 깨지지 않게). 칸 이름은 apps-script-Code.gs 의 addFareSettings() 와 같다. */
+  const BASE0 = JSON.parse(JSON.stringify({ GON, SKI, SH, TOWN }));
+  function applyCfg(C) {
+    C = C || {}; const B = JSON.parse(JSON.stringify(BASE0)), v = k => String(C[k] == null ? '' : C[k]).trim();
+    const money = k => { const p = v(k).split('/').map(x => x.replace(/[,\s원]/g, '')); return v(k) && p.every(x => /^\d{4,6}$/.test(x)) ? p.map(Number) : null; };
+    const hm = x => { const m = String(x).trim().match(/^([01]?\d|2[0-4]):([0-5]\d)$/); return m ? m[1].padStart(2, '0') + ':' + m[2] : null; };
+    const range = k => { const p = v(k).split(/~|-/).map(hm); return p.length === 2 && p[0] && p[1] ? p : null; };
+    const date = k => /^20\d\d-\d\d-\d\d$/.test(v(k)) ? v(k) : null;
+    const G = B.GON, S = B.SKI; let r;
+    if (v('곤도라 시즌')) G.season = v('곤도라 시즌').slice(0, 60);
+    if ((r = range('곤도라 시간'))) G.hours = r.join(' ~ ');
+    if ((r = hm(v('곤도라 하행')))) G.down = r;
+    if (v('곤도라 안내')) G.note = v('곤도라 안내').slice(0, 200);
+    if (v('곤도라 예약')) G.book = v('곤도라 예약').slice(0, 200);
+    G.fares.forEach(f => { const m = money('곤도라 ' + f[0]); if (m && m.length === 2) { f[1] = m[0]; f[2] = m[1]; } });
+    if ((r = date('곤도라 확인일'))) G.checked = r;
+    // 리프트: 「대인 / 소인」만 적으면 정회원 30%·창립회원 50% 할인 값을 계산(공식표와 같은 비율). 6개를 다 적으면 그대로 쓴다
+    const six = m => m.length === 6 ? m : m.length === 2 ? [m[0], m[1], ...[.7, .5].flatMap(q => m.map(x => Math.round(x * q / 100) * 100))] : null;
+    [['wk', '주중'], ['we', '주말']].forEach(([d, n]) => S.lift[d].forEach(L => [['리프트', 1], ['리프트+곤도라', 2]].forEach(([h, i]) => { const m = money(`${h} ${n} ${L[0]}`), x = m && six(m); if (x) L[i] = x; })));
+    [['리프트 일회권', 0], ['리프트+곤도라 일회권', 1]].forEach(([k, i]) => { const m = money(k); if (m && m.length === 2) S.lift.once[i] = m; });
+    S.set.forEach(L => { const m = money('렌탈 세트 ' + L[0]); if (m && m.length === 2) { L[1] = m[0]; L[2] = m[1]; } });
+    S.single.forEach(L => [['부츠', 1], ['폴', 2], ['보드 데크', 3]].forEach(([n, i]) => { const m = money(`렌탈 ${n} ${L[0]}`); if (m && m.length === 2) L[i] = m; }));
+    S.wear.forEach(L => { const m = money('의류 ' + L[0].replace(' · ', ' ')); if (m && m.length === 1) L[1] = m[0]; });
+    if (v('리프트 시즌')) S.season = v('리프트 시즌').slice(0, 40);
+    if ((r = date('리프트 확인일'))) S.checked = r;
+    [['go', '셔틀 무주읍 출발'], ['back', '셔틀 리조트 출발']].forEach(([d, k]) => { const p = v(k).split(/[,\s]+/).filter(Boolean).map(hm); if (p.length && p.every(Boolean)) B.TOWN[d] = p.sort(); });
+    B.SH.forEach(c => { const m = range('단지셔틀 ' + c.n); if (m) { c.s = m[0]; c.e = m[1]; } });
+    Object.assign(GON, B.GON); Object.assign(SKI, B.SKI); Object.assign(TOWN, B.TOWN); B.SH.forEach((c, i) => Object.assign(SH[i], c));
+  }
+  applyCfg(LITE.settings);
   function shuttle() {
     const k = kst(), now = k.min, wk = [0, 6].includes(k.wd), m = k.mo, winter = [11, 0, 1, 2].includes(m);
     const routes = SH.map(c => { let s, live = false;
@@ -246,7 +285,7 @@
       else if (now >= mins(c.s) && now < mins(c.e)) { s = '운행 시간 · 약 15분 간격 (시간표 기준)'; live = true; } else s = '운행 시간 아님';
       return { ...c, status: s, live }; });
     const next = L => { const n = L.find(x => mins(x) > now); return n ? { at: n, in: mins(n) - now } : null; };
-    return { winter, routes, town: { go: next(TOWN.go), back: next(TOWN.back), all: TOWN }, phone: '063-320-7113', note: '시간표는 바뀔 수 있어요. 2026년 시즌 공식 안내 기준.' };
+    return { winter, routes, town: { go: next(TOWN.go), back: next(TOWN.back), all: TOWN, stops: STOPS }, phone: '063-320-7113', note: '시간표는 바뀔 수 있어요. 2026년 시즌 공식 안내 기준.' };
   }
 
   /* ---------- 긴급·교통·아이 ---------- */
@@ -438,7 +477,7 @@
   const today = () => { const k = kst(); return `${k.mo + 1}월 ${k.d}일 (${'일월화수목금토'[k.wd]})`; };
 
   applyTheme(false); on('wx', () => applyTheme()); setInterval(() => applyTheme(), 60e3); document.addEventListener('visibilitychange', () => document.hidden || applyTheme());
-  window.MG = { $, $$, esc, LS, tel, haptic, reduce, ready, get P() { return P; }, byId, byName, CATS, CAT_EN, CAT_ICON, get SEASON() { return season(); }, season, autoSeason, setSeason, setBg, isNight, autoNight, applyTheme, paintBars, QS, prefs, LANG, setLang, kst, DATA, refreshFromSheet, telOf, nearestParking, ORDER, TIP, ZORDER, BASES,
+  window.MG = { applyCfg, $, $$, esc, LS, tel, haptic, reduce, ready, get P() { return P; }, byId, byName, CATS, CAT_EN, CAT_ICON, get SEASON() { return season(); }, season, autoSeason, setSeason, setBg, isNight, autoNight, applyTheme, paintBars, QS, prefs, LANG, setLang, kst, DATA, refreshFromSheet, telOf, nearestParking, ORDER, TIP, ZORDER, BASES,
     st, save, origin, km, kmTo, fmtKm, walk, locate, setBase, get me() { return me; }, list, count, zones, navUrl, mapUrl,
     isFav, toggleFav, seen, favs, recents, car, saveCar, delCar, carNav, WMO, weather, get WX() { return WX; }, windNote, lite, get LITE() { return LITE; },
     GON, SKI, won, CAMS, SLOPE, shuttle, SOS, medNear, transport, kids, TOPICS, REASONS, chatUnread, chatSeen, chatList, chatMsgs, chatPost, chatHide, chatBlock, chatSend, chatReport, chatDel, chatMe: CME, saveChatMe: saveMe, PROD, APP, KP, get CHAT() { return CHAT; }, ago, hm,
