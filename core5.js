@@ -97,7 +97,9 @@
   function sid(o) { const t = String(o['이름'] || '').trim() + '|' + (o['구분'] || ''); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
   const dedupe = L => { const seen = {}; return L.filter(p => p.n).map(p => { if (seen[p.i]) p.i += '-' + (++seen[p.i]); else seen[p.i] = 1; return p; }); };
   const DATA = { source: 'file', at: null, count: 0 };
-  const ready = fetch(DATA_URL).then(r => r.json()).then(j => { P = dedupe(j.rows.map((r, i) => fromRow(j.H, r, i))); DATA.count = P.length; return P; });
+  /* 신호가 약해 장소 파일을 못 받으면 세 번까지 다시 받는다. 그래도 안 되면 빈 목록으로 열고, 시트가 오면 채운다 */
+  const getPlaces = (n = 3) => fetch(DATA_URL).then(r => { if (!r.ok) throw new Error('places ' + r.status); return r.json(); }).catch(e => n > 1 ? new Promise(z => setTimeout(z, 1200)).then(() => getPlaces(n - 1)) : { H: [], rows: [] });
+  const ready = getPlaces().then(j => { if (j.rows.length && DATA.source !== 'sheet') { P = dedupe(j.rows.map((r, i) => fromRow(j.H, r, i))); DATA.count = P.length; } return P; });
   /* 운영과 같은 시트 연동(읽기만): 시트 전체를 받아 10곳 넘으면 교체 — 운영 fromSheet와 같은 규칙 */
   function refreshFromSheet() {
     return fetch(SHEET_URL).then(r => r.json()).then(j => {

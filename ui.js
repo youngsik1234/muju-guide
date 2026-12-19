@@ -48,12 +48,13 @@
       <button class="fv ${on ? 'on' : ''}" data-fav="${p.i}" aria-pressed="${on}" aria-label="${esc(p.n)} 즐겨찾기">${ic('heart')}</button>
       <span class="pmini">${p.la != null ? `<a href="${MG.navUrl(p)}" target="_blank" rel="noopener">${ic('navigation')}길찾기</a>` : ''}${p.t ? `<a href="${MG.tel(MG.telOf(p.t) || p.t)}">${ic('phone')}전화</a>` : ''}</span></div>`;
   }
+  const OPENED = {}; // 「더 보기」로 펼친 만큼 기억(가게를 보고 돌아와도 그대로)
   function placeList(L, step = 10) {
     if (!L.length) return `<div class="empty">${img3('map')}<b>여기에 맞는 곳이 없어요</b>다른 분류나 검색어로 찾아보세요</div>`;
-    const id = 'L' + Math.random().toString(36).slice(2, 7);
-    setTimeout(() => { const box = document.getElementById(id); if (!box) return; let n = step; const m = box.nextElementSibling;
-      m && m.classList.contains('morebtn') && m.addEventListener('click', () => { n += step; box.insertAdjacentHTML('beforeend', L.slice(n - step, n).map(placeRow).join('')); if (n >= L.length) m.remove(); else m.textContent = `${L.length - n}곳 더 보기`; MG.haptic(); }); });
-    return `<div class="plist" id="${id}">${L.slice(0, step).map(placeRow).join('')}</div>${L.length > step ? `<button class="morebtn">${L.length - step}곳 더 보기</button>` : ''}`;
+    const id = 'L' + Math.random().toString(36).slice(2, 7), key = location.hash + '|' + L.length + '|' + L[0].i, n0 = Math.max(step, OPENED[key] || 0);
+    setTimeout(() => { const box = document.getElementById(id); if (!box) return; let n = n0; const m = box.nextElementSibling;
+      m && m.classList.contains('morebtn') && m.addEventListener('click', () => { n += step; OPENED[key] = n; box.insertAdjacentHTML('beforeend', L.slice(n - step, n).map(placeRow).join('')); if (n >= L.length) m.remove(); else m.textContent = `${L.length - n}곳 더 보기`; MG.haptic(); }); });
+    return `<div class="plist" id="${id}">${L.slice(0, n0).map(placeRow).join('')}</div>${L.length > n0 ? `<button class="morebtn">${L.length - n0}곳 더 보기</button>` : ''}`;
   }
   document.addEventListener('click', e => {
     const f = e.target.closest('[data-fav]'); if (!f) return; e.preventDefault(); e.stopPropagation();
@@ -319,8 +320,8 @@
       <div class="page" style="padding-top:0">${seg('ft', fTab, [['lift', '리프트권'], ['rent', '장비 렌탈'], ['wear', '의류·헬멧']])}</div>
       ${body}
       <section class="blk">${mrow({ go: 'cat/렌탈샵', i3: 'rental', t: '주변 렌탈샵 보기', s: '리조트 밖 렌탈샵은 가게마다 요금이 달라요' })}${mrow({ go: 'gondola', i3: 'gondola', t: '관광곤도라 요금·시간', s: '걸어서 타는 관광용 (스키 리프트권과 별도)' })}</section>
-      <div class="cta">${ext(S.src, `${ic('info')}공식 요금 안내`, 'btn gray block')}</div>
-      <p class="note" style="padding:0 var(--pad) 18px">요금은 리조트 사정에 따라 바뀔 수 있어요. 매표소·렌탈 창구 안내가 우선이에요.</p>`;
+      <p class="note" style="padding:12px var(--pad) 4px">요금은 리조트 사정에 따라 바뀔 수 있어요. 매표소·렌탈 창구 안내가 우선이에요.</p>
+      <div class="cta">${ext(S.src, `${ic('info')}공식 요금 안내`, 'btn gray block')}</div>`;
     $$('[data-ft]', el).forEach(b => b.addEventListener('click', () => { fTab = b.dataset.ft; MG.haptic(); MG.rerender(); }));
     $$('[data-fd]', el).forEach(b => b.addEventListener('click', () => { fDay = b.dataset.fd; MG.haptic(); const y = scrollY; MG.rerender(); scrollTo(0, y); }));
   };
@@ -367,7 +368,7 @@
     let body = '';
     if (nearCat === '추천') {
       const F = MG.favs(), pri = MG.ORDER[MG.SEASON].slice(0, 4), L = MG.list().filter(p => pri.includes(p.b)).slice(0, 8);
-      body = `<section class="sec" style="margin:0;padding-left:var(--pad);padding-right:var(--pad);border:0"><div class="sec-h"><div><h2>${MG.SEASON} 추천</h2><p>사진은 분위기를 위한 AI 연출 이미지예요</p></div></div>
+      body = `<section class="sec" style="margin:0;padding-left:var(--pad);padding-right:var(--pad);border:0"><div class="sec-h"><div><h2>${MG.SEASON} 추천</h2><p>「AI 연출」 표시 사진은 분위기용이에요</p></div></div>
           <div class="hscroll rail" data-dots>${colOrder().map(c => pcard(c)).join('')}</div><div class="dots" aria-hidden="true"></div></section>
         <section class="blk"><div class="blk-h"><h2>즐겨찾기</h2><a class="pill gray" data-go="saved">모두 ${F.length}</a></div>${F.length ? `<div class="hscroll rail" style="margin:0 -16px;padding:0 16px">${F.slice(0, 10).map(p => `<a class="chp" data-go="place/${p.i}">${img3(iconOf(p)).replace('<img', '<img style="width:24px;height:24px"')}<span class="pn" style="color:inherit;font-size:14px">${esc(p.n)}</span></a>`).join('')}</div>` : '<p class="note">장소의 하트를 누르면 여기에 모여요.</p>'}</section>
         <section class="blk"><div class="blk-h"><h2>가까운 곳</h2>${baseBtn()}</div>${placeList(L, 8)}</section>`;
@@ -476,7 +477,7 @@
   /* ================= 즐겨찾기 ================= */
   V.saved = el => {
     const F = MG.favs(), R = MG.recents();
-    el.innerHTML = `<div class="page-h"><h1>즐겨찾기</h1><p>이 휴대폰에만 저장돼요.${MG.st.imported ? ' 운영 앱에서 별표한 곳도 가져왔어요.' : ''}</p></div>
+    el.innerHTML = `<div class="page-h"><h1>즐겨찾기</h1><p>이 휴대폰에만 저장돼요.</p></div>
       <section class="blk"><div class="blk-h"><h2>저장한 곳 <span class="num" style="color:var(--sub)">${F.length}</span></h2></div>${F.length ? placeList(F) : `<div class="empty" style="padding:20px">${img3('map')}<b>아직 저장한 곳이 없어요</b>장소의 하트를 눌러 보세요<br><a class="btn sub" data-go="near">주변 탐색하기</a></div>`}</section>
       ${R.length ? `<section class="blk"><div class="blk-h"><h2>최근 본 곳</h2></div>${placeList(R, 8)}</section>` : ''}`;
   };
@@ -523,7 +524,7 @@
         : C.state === 'fail' ? `<div class="empty">${img3('chat')}<b>채팅을 불러오지 못했어요</b>인터넷 연결을 확인해 주세요<br><button class="btn" data-retry="chat">${ic('rotate-ccw')}다시 시도</button></div>` : `<div class="empty">${img3('chat')}<b>${topic === '전체' ? '아직 올라온 글이 없어요' : topic + ' 이야기가 아직 없어요'}</b>눌러서 물어보세요. 보내기 전에 고칠 수 있어요<div class="asks">${askBtns()}</div></div>`}</div>
       ${chatReply ? `<div class="rbar">${ic('reply')}<span><b>${esc(chatReply.nick)}</b> 님에게 답글</span><button type="button" id="rcx" aria-label="답글 취소">${ic('x')}</button></div>` : ''}<form class="cmp" id="cmp"><label class="sr" for="tp">주제</label><select id="tp">${MG.TOPICS.map(t => `<option ${t === (topic === '전체' ? '기타' : topic) ? 'selected' : ''}>${t}</option>`).join('')}</select><label class="sr" for="ct">메시지</label><input id="ct" maxlength="200" placeholder="현장 상황을 물어보세요" autocomplete="off" enterkeyhint="send"><button aria-label="보내기">${ic('send')}</button></form>`;
     $$('[data-tp]', el).forEach(b => b.addEventListener('click', () => { topic = b.dataset.tp; MG.haptic(); MG.rerender(); }));
-    $('#cmp', el).addEventListener('submit', e => { e.preventDefault(); const v = $('#ct', el).value.trim(); if (!v || chatBusy) return;
+    $('#cmp', el).addEventListener('submit', e => { e.preventDefault(); const v = $('#ct', el).value.trim(); if (chatBusy) return; if (!v) { MG.toast('내용을 먼저 써 주세요'); $('#ct', el).focus(); return; }
       const ME = MG.chatMe, L = MG.PROD ? ME : MG.LS.get(MG.KP + 'chat', {}), tp = $('#tp', el).value;
       const post = async () => { const r = chatReply;
         if (!MG.PROD) { chatReply = null; MG.chatPost(v, tp, undefined, r); setTimeout(() => scrollTo(0, document.body.scrollHeight), 60); return; }
