@@ -320,7 +320,7 @@
       <div class="page" style="padding-top:0">${seg('ft', fTab, [['lift', '리프트권'], ['rent', '장비 렌탈'], ['wear', '의류·헬멧']])}</div>
       ${body}
       <section class="blk">${mrow({ go: 'cat/렌탈샵', i3: 'rental', t: '주변 렌탈샵 보기', s: '리조트 밖 렌탈샵은 가게마다 요금이 달라요' })}${mrow({ go: 'gondola', i3: 'gondola', t: '관광곤도라 요금·시간', s: '걸어서 타는 관광용 (스키 리프트권과 별도)' })}</section>
-      <p class="note" style="padding:12px var(--pad) 4px">요금은 리조트 사정에 따라 바뀔 수 있어요. 매표소·렌탈 창구 안내가 우선이에요.</p>
+      <p class="note" style="padding:12px 80px 4px var(--pad)">요금은 리조트 사정에 따라 바뀔 수 있어요. 매표소·렌탈 창구 안내가 우선이에요.</p>
       <div class="cta">${ext(S.src, `${ic('info')}공식 요금 안내`, 'btn gray block')}</div>`;
     $$('[data-ft]', el).forEach(b => b.addEventListener('click', () => { fTab = b.dataset.ft; MG.haptic(); MG.rerender(); }));
     $$('[data-fd]', el).forEach(b => b.addEventListener('click', () => { fDay = b.dataset.fd; MG.haptic(); const y = scrollY; MG.rerender(); scrollTo(0, y); }));
